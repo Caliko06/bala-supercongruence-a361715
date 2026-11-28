@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "Proof of Peter Bala's supercongruence conjecture for OEIS A361715"
+message: "If you use this proof or code, please cite this repository."
+type: software
+authors:
+  - alias: Caliko06
+repository-code: "https://github.com/Caliko06/bala-supercongruence-a361715"
+date-released: 2026-11-28
+keywords: [supercongruence, Apéry numbers, OEIS A361715, p-adic Gamma function, Lean 4, Mathlib, number theory]
+abstract: "Proof that a(p^r) ≡ a(p^(r-1)) mod p^(3r+3) for all primes p >= 5 and r >= 2, where a(n) = sum_{k<n} C(n,k)^2 C(n+k-1,k) (OEIS A361715), via Morita's p-adic Gamma function; the bound is sharp. Lean 4 certificates of instances and exact computations included."

@@ -1,0 +1,2 @@
+A2B1 p=31 r=2 v=9 need=9 D/p^3r mod p^6 digits(base p, low first)=[0, 0, 0, 17, 3, 19] t=0.0s
+A2B1 p=31 r=3 v=12 need=12 D/p^3r mod p^6 digits(base p, low first)=[0, 0, 0, 17, 4, 2] t=0.1s

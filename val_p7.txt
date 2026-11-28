@@ -1,0 +1,5 @@
+A2B1 p=7 r=2 v=9 need=9 D/p^3r mod p^6 digits(base p, low first)=[0, 0, 0, 6, 3, 1] t=0.0s
+A2B1 p=7 r=3 v=12 need=12 D/p^3r mod p^6 digits(base p, low first)=[0, 0, 0, 6, 1, 5] t=0.0s
+A2B1 p=7 r=4 v=15 need=15 D/p^3r mod p^6 digits(base p, low first)=[0, 0, 0, 6, 1, 5] t=0.0s
+A2B1 p=7 r=5 v=18 need=18 D/p^3r mod p^6 digits(base p, low first)=[0, 0, 0, 6, 1, 5] t=0.0s
+A2B1 p=7 r=6 v=21 need=21 D/p^3r mod p^6 digits(base p, low first)=[0, 0, 0, 6, 1, 5] t=0.2s

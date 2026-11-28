@@ -1,0 +1,1 @@
+A2B2 p=7 r=6 v=24 need=21 D/p^3r mod p^6 digits(base p, low first)=[0, 0, 0, 0, 0, 0] t=0.2s
