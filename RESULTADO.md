@@ -49,4 +49,4 @@ Prueba completa en `demostracion.md`.
 
 ## Artículo
 
-`paper/a361715.tex` y `paper/a361715.pdf` (8 páginas, listo para arXiv: un solo archivo, sin .bib). `paper/arxiv-source.tar.gz` es lo que se sube a arXiv. El compromiso criptográfico está en `COMMITMENT.md`.
+`paper/a361715.tex` y `paper/a361715.pdf` (9 páginas, listo para arXiv: un solo archivo, sin .bib). `paper/arxiv-source.tar.gz` es lo que se sube a arXiv. El compromiso criptográfico está en `COMMITMENT.md`.
