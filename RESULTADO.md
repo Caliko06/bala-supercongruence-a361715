@@ -25,7 +25,7 @@ Prueba completa en `demostracion.md`.
 | v(a(p^r) − a(p^{r−1})) = 3r+3 **exacta** (la cota es óptima), salvo (5,2), donde vale 10 | Experimental: r=2 para 7 ≤ p < 1200 (193 primos), r=3 para p < 140, r=4 para p < 45, p=5 hasta r=8, p=7 hasta r=6 | scan_r2/3/4.txt, val_p*.txt |
 | Dígito principal: D/p^{3r+3} ≡ 3λ₃·S_w(p)/p⁵ (mod p), con λ₃ ≡ (C(2p,p)/2 − 1)/(6p³) | Experimental, 193/193 primos (r=2); justificado al orden principal | sharp.py, reduce.py |
 | D/p^{3r} converge p-ádicamente a un L_p con v(L_p) = 3 | Experimental (los dígitos se estabilizan) | val_p*.txt |
-| A361713: también falla en (p,r) = (11,5), con v = 20 < 21 = 4r+1; se reproduce el (7,6) publicado, v = 24 | Establecida por cálculo exacto en dos vías (tablas p-ádicas y recurrencia de Apéry). Novedad DESCONOCIDA: el artículo de Adamczewski puede incluirlo | indep.txt, val_A361713_*.txt |
+| A361713: también falla en (p,r) = (11,5), con v = 20 < 21 = 4r+1; se reproduce el (7,6) publicado, v = 24 | Establecida por cálculo exacto en dos vías (tablas p-ádicas y recurrencia de Apéry). No aparece en OEIS ni en arXiv:2608.11941, que solo da (7,6) | indep.txt, val_A361713_*.txt |
 | Mecanismo de la caída de A361713: la pendiente real es 3 (v = 3r + v(L_p)) y no 4 | Experimental | val_A361713_*.txt |
 | θ₅ ≥ 4 en p = 5 | REFUTADA (medido θ₅ = 3). Se corrigió la prueba: p=5, r=2 se cierra por cálculo directo | theta5.py, check_lemmaA.py |
 
@@ -41,6 +41,12 @@ Prueba completa en `demostracion.md`.
 
 `./verificar.sh` (Python 3, sin dependencias). Lean: `cd $MATHLIB_DIR && lake env lean <repo>/bala/lean/A361715.lean`.
 
-## Novedad
+## Novedad (revisada el 2026-11-28)
 
-En la ficha OEIS (consultada el 2026-11-28) la Conjetura 2 de A361715 aparece abierta. No hice revisión bibliográfica más allá de las fichas A361715 y A361713. El método (Γ_p de Morita y momentos de Lucas) es estándar. Lo nuevo es la reducción al momento autosemejante S_w y su inducción.
+- **Ficha OEIS A361715.** La Conjetura 1, a(p) ≡ 1 (mod p⁵), aparece marcada como correcta con la nota de Bala *A congruence for A361715* (13 de agosto de 2026). Esa nota prueba solo la Conjetura 1. La Conjetura 2 sigue sin prueba.
+- **arXiv:2608.11941** (T. Adamczewski, *OEIS Open*). Refuta A361713 en (7,6) y prueba la congruencia análoga mod p^{3r+3} para A357569. No menciona A361715 ni el caso (11,5).
+- El método (Γ_p de Morita y momentos de Lucas) es estándar. Lo nuevo es la reducción al momento autosemejante S_w y su inducción.
+
+## Artículo
+
+`paper/a361715.tex` y `paper/a361715.pdf` (8 páginas, listo para arXiv: un solo archivo, sin .bib). `paper/arxiv-source.tar.gz` es lo que se sube a arXiv. El compromiso criptográfico está en `COMMITMENT.md`.

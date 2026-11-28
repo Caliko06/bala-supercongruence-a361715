@@ -1,0 +1,454 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Gp}{\Gamma_p}
+\newcommand{\Hs}[1]{H^{(#1)}}
+
+\hypersetup{
+  pdftitle={A proof of Bala's supercongruence for the Apery-like sequence OEIS A361715},
+  pdfauthor={Caliko06},
+  pdfkeywords={supercongruence, Apery-like numbers, OEIS A361715, p-adic Gamma function, Morita, Wolstenholme, Jacobsthal, Lean 4}
+}
+
+\title[Bala's supercongruence for A361715]{A proof of Bala's supercongruence\\ for the Ap\'ery-like sequence OEIS A361715}
+\author{Caliko06}
+\address{\url{https://github.com/Caliko06/bala-supercongruence-a361715}}
+\date{November 28, 2026}
+\subjclass[2020]{Primary 11A07; Secondary 11B65, 11S80, 05A10}
+\keywords{supercongruence, Ap\'ery-like numbers, $p$-adic Gamma function, Wolstenholme's theorem, Jacobsthal congruence, OEIS}
+
+\begin{document}
+
+\begin{abstract}
+Let $a(n)=\sum_{k=0}^{n-1}\binom{n}{k}^2\binom{n+k-1}{k}$, the sequence A361715 of the On-Line Encyclopedia of Integer Sequences.
+P.~Bala conjectured in 2023 that $a(p^r)\equiv a(p^{r-1}) \pmod{p^{3r+3}}$ for every prime $p\ge 5$ and every $r\ge 2$.
+We prove this conjecture.
+The terms with $p\mid k$ are compared with the previous level through Morita's $p$-adic Gamma function; the leading term of the comparison is the Jacobsthal-type cubic form $3NK(3N-K)$, which reduces the problem to a self-similar weighted moment that we control by induction from Wolstenholme's congruence.
+The terms with $p\nmid k$ are handled by Lucas-type moment congruences and by Glaisher's congruences for harmonic sums.
+Exact computations show that the exponent $3r+3$ is attained in every tested case except $(p,r)=(5,2)$, and seven instances are certified in the Lean~4 proof assistant.
+As a by-product we record a second counterexample, $(p,r)=(11,5)$, to Bala's companion conjecture for A361713.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+For $n\ge 0$ let
+\[
+  t_k(n)=\binom{n}{k}^2\binom{n+k-1}{k},\qquad a(n)=\sum_{k=0}^{n-1}t_k(n),
+\]
+so that $(a(n))_{n\ge0}=0,1,9,82,745,6876,64764,\dots$ is the sequence A361715 of the OEIS~\cite{A361715}.
+It is a close relative of the Ap\'ery numbers $\sum_k\binom{n}{k}^2\binom{n+k}{k}$ (A005258) attached to $\zeta(2)$.
+In 2023 Peter Bala stated two conjectures for A361715~\cite{A361715}:
+\begin{enumerate}
+  \item $a(p)\equiv 1\pmod{p^5}$ for every prime $p\ge 7$;
+  \item $a(p^r)\equiv a(p^{r-1})\pmod{p^{3r+3}}$ for every prime $p\ge 5$ and every $r\ge 2$.
+\end{enumerate}
+The first was settled by Bala~\cite{BalaNote} in August 2026 with an AI-generated proof based on Glaisher's congruence and a harmonic-sum congruence of Hoffman.
+At the time of writing the OEIS entry still lists the second as open.
+In this note we prove it.
+
+\begin{theorem}\label{thm:main}
+For every prime $p\ge5$ and every integer $r\ge2$,
+\[
+  a(p^r)\equiv a(p^{r-1}) \pmod{p^{3r+3}}.
+\]
+\end{theorem}
+
+Congruences of the shape $A(mp^r)\equiv A(mp^{r-1}) \pmod{p^{3r}}$ are classical for the Ap\'ery numbers, by Coster~\cite{Coster}, and have been extended to many Ap\'ery-like sequences; see Osburn and Sahu~\cite{OsburnSahu}.
+Theorem~\ref{thm:main} asks for three more powers of $p$.
+The only other congruence of this exact strength among Bala's conjectures that we are aware of is the one for A357569, $\binom{3n}{n}^2-27\binom{2n}{n}$, proved in~\cite{Adamczewski}.
+The companion conjecture for A361713, $\sum_{k<n}\binom{n}{k}^2\binom{n+k-1}{k}^2$, asked for $p^{4r+1}$; it was disproved at $(p,r)=(7,6)$ in~\cite{Adamczewski}.
+In Section~\ref{sec:A361713} we explain why the two sequences behave differently, and record a second failure of the A361713 conjecture at $(p,r)=(11,5)$.
+
+\subsection*{Strategy}
+Write $N=p^{r-1}$ and split the sum for $a(pN)$ according to whether $p$ divides $k$.
+\begin{itemize}
+  \item For $k=pK$, the ratio $t_{pK}(pN)/t_K(N)$ is a quotient of values of Morita's $p$-adic Gamma function at points of $p\Zp$.
+  Its logarithm is an odd power series whose cubic term is $\lambda_3p^3\cdot 3NK(3N-K)$, a Jacobsthal-type form.
+  This reduces the contribution of these terms to the weighted moment $S_w(N)=\sum_K t_K(N)K(3N-K)$, which we show to be divisible by $N^2p^3$ by induction on $r$ starting from Wolstenholme's congruence (Proposition~\ref{prop:B}).
+  \item For $p\nmid k$, every term has valuation $3r$, and their sum is controlled by Taylor expansion of $\Gp$ to second order, Lucas-type moment congruences, and Glaisher's congruences (Proposition~\ref{prop:A}).
+\end{itemize}
+
+\section{Notation and tools}
+
+Throughout, $p\ge5$ is prime, $v=v_p$ is the $p$-adic valuation, $N=p^m$ with $m=r-1\ge1$, and
+\[
+  D:=a(pN)-a(N).
+\]
+Theorem~\ref{thm:main} states that $v(D)\ge 3m+6$.
+We use the self-similar weights and their moments
+\[
+  w_K(N)=\binom{N-1}{K}^2\binom{N+K}{K},\qquad M_a(N)=\sum_{K=0}^{N-1}w_K(N)\,K^a,
+\]
+and the harmonic sums $\Hs{e}=\sum_{c=1}^{p-1}c^{-e}$.
+$\Gp$ denotes Morita's $p$-adic Gamma function~\cite{Morita}, and for $z\in p\Zp$ we put $\Lambda(z)=-\Gp(1+z)$, so that $\Lambda(z)\equiv1\pmod p$.
+
+We use the following known facts.
+
+\begin{enumerate}
+\item[(T1)] \emph{Morita~\cite{Morita}.} $\Gp$ is $1$-Lipschitz on $\Zp$ and takes unit values.
+$\Gp(x+1)=-x\Gp(x)$ if $x\in\Zp^\times$ and $\Gp(x+1)=-\Gp(x)$ if $x\in p\Zp$.
+Reflection: $\Gp(x)\Gp(1-x)=(-1)^{x_0}$, where $x_0\in\{1,\dots,p\}$ and $x_0\equiv x\pmod p$.
+For an integer $M\ge0$, $\prod_{1\le i\le M,\,p\nmid i}i=(-1)^{M+1}\Gp(M+1)$.
+
+\item[(T2)] \emph{Long and Ramakrishna~\cite[Thm.~14 with $t=2$, $r=1$; Prop.~13]{LongRamakrishna}.}
+For $a\in\Zp$ and $z\in p\Zp$,
+\[
+  \Gp(a+z)\equiv\Gp(a)\Bigl(1+G_1(a)z+\tfrac12G_2(a)z^2\Bigr)\pmod{p^3},
+\]
+where $G_k=\Gp^{(k)}/\Gp$ and $G_1(a),\ G_2(a)/2\in\Zp$.
+Differentiating (T1) gives $G_1(x+1)=G_1(x)+1/x$ for $x\in\Zp^\times$ and $G_1(1-x)=G_1(x)$.
+We use only this second-order expansion, not a full Taylor series.
+
+\item[(T3)] \emph{Wolstenholme and Glaisher; see the survey~\cite{Mestrovic}.}
+For $p\ge5$: $\Hs1\equiv0\pmod{p^2}$ and $\Hs2\equiv0\pmod p$.
+For $p\ge7$: $\Hs3\equiv0\pmod{p^2}$ and $\Hs4\equiv0\pmod p$.
+
+\item[(T4)] \emph{Kummer and Lucas; see~\cite{Granville}.}
+For $0<K<N=p^m$ with $s=v(K)$, one has $v(t_K(N))=3(m-s)$.
+For $0\le K<N$, Lucas' theorem gives $\binom{N-1}{K}\equiv(-1)^K$ and $\binom{N+K}{K}\equiv1 \pmod p$, so $w_K(N)\equiv1\pmod p$.
+Consequently $M_a(N)\equiv\sum_{K<N}K^a\equiv0\pmod p$ for $a=0,1,2$.
+
+\item[(T5)] \emph{The logarithm of $\Lambda$.}
+By (T1), $\Lambda(z)\Lambda(-z)=1$ on $p\Zp$, so $\lambda(z):=\log\Lambda(z)$ is an odd function, with expansion $\lambda(z)=\sum_{j\ \mathrm{odd}}\lambda_jz^j$ on $p\Zp$.
+By the Kubota--Leopoldt description of $\log\Gp$ (see~\cite[\S11.5]{Cohen} and~\cite[Ch.~5]{Washington}), $\lambda_j=-L_p(j,\omega^{1-j})/j$ for odd $j\ge3$.
+This $p$-adic $L$-value is $p$-integral unless $(p-1)\mid(j-1)$, in which case its valuation is at least $-1-v(j-1)$.
+Writing $\theta_j:=v(\lambda_jp^j)$ we obtain
+\[
+  \theta_3\ge3;\qquad \theta_5\ge5\ (p\ge7),\quad \theta_5\ge3\ (p=5);\qquad \theta_j\ge5\ (j\ge7).
+\]
+The same bounds follow from $v(\lambda_j)\ge -v(j(j-1))-[(p-1)\mid(j-1)]$, which one obtains by solving the difference equation $\lambda(z+p)-\lambda(z)=\log\bigl(-\prod_{i=1}^{p-1}(z+i)\bigr)$ with Bernoulli polynomials.
+Numerically, $\theta_5=3$ for $p=5$ and $\theta_5=5$ for $p=7,11,13,17,19$.
+\end{enumerate}
+
+\section{Exact factorizations}
+
+Splitting $k$ into multiples of $p$, $k=pK$ with $0\le K<N$, and the rest, and noting $t_0=1$, we get
+\begin{equation}\label{eq:split}
+  D=U+\sum_{K=1}^{N-1}t_K(N)\bigl(\rho(N,K)-1\bigr),\qquad
+  U:=\sum_{\substack{0<k<pN\\ p\nmid k}}t_k(pN),\quad \rho(N,K):=\frac{t_{pK}(pN)}{t_K(N)}.
+\end{equation}
+
+Each identity below follows from (T1) by writing $M!=p^{\lfloor M/p\rfloor}\lfloor M/p\rfloor!\,(-1)^{M+1}\Gp(M+1)$ and collecting signs.
+
+\begin{lemma}[F1]\label{lem:F1}
+For integers $A\ge B\ge0$, $\binom{pA}{pB}\big/\binom{A}{B}=\Lambda(pA)/\bigl(\Lambda(pB)\Lambda(p(A-B))\bigr)$.
+Consequently
+\[
+  \rho(N,K)=\frac{\Lambda(pN)\,\Lambda(p(N+K))}{\Lambda(pK)^3\,\Lambda(p(N-K))^2}.
+\]
+\end{lemma}
+\begin{proof}
+The first identity is the factorial formula above; the sign is $(-1)^{A-B-(A-B)}=1$.
+For the second, use $\binom{pN+pK-1}{pK}\big/\binom{N+K-1}{K}=\binom{p(N+K)}{pK}\big/\binom{N+K}{K}$.
+\end{proof}
+
+\begin{lemma}[F2]\label{lem:F2}
+For $0\le K<N$ and $1\le c\le p-1$,
+\[
+  t_{pK+c}(pN)=-p^3N^3\,w_K(N)\,R_c(pK,pN),
+\]
+where
+\[
+  R_c(x,y)=\frac{\Gp(y+1)^2\,\Gp(y+x+c)}{\Gp(x+c+1)^3\,\Gp(y-x-c+1)^2\,\Gp(y)}.
+\]
+\end{lemma}
+\begin{proof}
+In $\binom{pN}{pK+c}$ the powers of $p$ contribute $p^{N-K-(N-K-1)}=p$ and the reduced factorials give $N\binom{N-1}{K}$.
+In $\binom{pN+pK+c-1}{pK+c}$ they contribute $p$ and $N\binom{N+K}{K}$.
+The unit parts are the stated $\Gp$ quotients, with total sign $-1$.
+\end{proof}
+
+\begin{lemma}[F3]\label{lem:F3}
+For $N'\ge1$, $0\le K'<N'$ and $0\le c'\le p-1$,
+\[
+  w_{pK'+c'}(pN')=-w_{K'}(N')\,R'_{c'}(pK',pN'),
+\]
+where
+\[
+  R'_{c'}(x,y)=\frac{\Gp(y)^2\,\Gp(y+x+c'+1)}{\Gp(x+c'+1)^3\,\Gp(y-x-c')^2\,\Gp(y+1)}.
+\]
+Moreover $R'_{c'}(0,0)=-1$ for every $c'$.
+\end{lemma}
+\begin{proof}
+As for Lemma~\ref{lem:F2}; here no power of $p$ survives.
+The value at $(0,0)$ is $-\bigl(\Gp(c'+1)\Gp(-c')\bigr)^{-2}=-1$ by reflection.
+\end{proof}
+
+\section{The Jacobsthal-type expansion}
+
+By Lemma~\ref{lem:F1} and (T5),
+\[
+  \log\rho(N,K)=\sum_{j\ge3\ \mathrm{odd}}\lambda_jp^jQ_j(N,K),\qquad Q_j:=N^j+(N+K)^j-3K^j-2(N-K)^j .
+\]
+One checks $Q_1=0$ and
+\[
+  Q_3=3NK(3N-K).
+\]
+Since $Q_j(N,0)=Q_j(0,K)=0$, the form $Q_j$ is divisible by $NK$, so $v(Q_j)\ge m+(j-1)s$ when $s=v(K)<m$.
+For $j=p$ all coefficients of $Q_p/(NK)$ are multiples of $p$; for example $Q_5=5NK(3N^3-2N^2K+6NK^2-K^3)$.
+
+\begin{lemma}\label{lem:A}
+Let $0<K<N=p^m$ and $s=v(K)$.
+\begin{enumerate}
+  \item $v(\log\rho)\ge m+3+2s$ for every $p\ge5$ and $m\ge1$.
+  \item $\rho-1\equiv\lambda_3p^3Q_3(N,K)\pmod{p^{6+3s}}$ for $p\ge7$, $m\ge1$, and for $p=5$, $m\ge2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Since $s<m$, $v(3N-K)=s$, so the $j=3$ term has valuation at least $\theta_3+m+2s\ge m+3+2s$.
+For $j=5$ and $p\ge7$ the valuation is at least $5+m+4s\ge6+3s$.
+For $j=5$ and $p=5$ the extra factor $5$ in $Q_5$ gives at least $3+1+m+4s$, which is $\ge m+3+2s$ always and $\ge6+3s$ once $m\ge2$.
+For $j\ge7$ we have at least $5+m+6s$.
+This proves (1), and shows that $E:=\log\rho$ satisfies $E\equiv\lambda_3p^3Q_3\pmod{p^{6+3s}}$ under the hypotheses of (2).
+Finally $\rho\in1+p\Zp$, so $\rho=\exp E$, and $v(e^E-1-E)\ge2v(E)\ge2(m+3+2s)\ge6+3s$.
+\end{proof}
+
+\begin{remark}
+The restriction $m\ge2$ for $p=5$ in Lemma~\ref{lem:A}(2) is necessary: there are pairs $(N,K)=(5,K)$ with $v(\rho-\lambda_3p^3Q_3-1)=5$.
+The case $(p,r)=(5,2)$ of Theorem~\ref{thm:main} is instead settled by direct computation: $v_5(a(25)-a(5))=10\ge9$.
+\end{remark}
+
+\section{Reduction}
+
+Assume $p\ge7$, or $p=5$ and $m\ge2$.
+Since $v(t_K(N))=3m-3s$ by (T4), Lemma~\ref{lem:A}(2) gives
+\[
+  \sum_{K=1}^{N-1}t_K(N)\bigl(\rho-1\bigr)\equiv 3\lambda_3p^3N\cdot S_w(N)\pmod{p^{3m+6}},\qquad
+  S_w(N):=\sum_{K=0}^{N-1}t_K(N)\,K(3N-K).
+\]
+Together with~\eqref{eq:split}, Theorem~\ref{thm:main} follows from two statements:
+\begin{itemize}
+  \item[(A)] $U\equiv0\pmod{p^{3m+6}}$ (Proposition~\ref{prop:A});
+  \item[(B)] $S_w(p^m)\equiv0\pmod{p^{2m+3}}$ for all $m\ge1$ (Proposition~\ref{prop:B}).
+\end{itemize}
+Indeed, (B) gives $v(3\lambda_3p^3N\,S_w(N))\ge3+m+2m+3=3m+6$.
+
+\section{The weighted moment}
+
+\begin{proposition}\label{prop:B}
+For every prime $p\ge5$ and every $m\ge1$, $S_w(p^m)\equiv0\pmod{p^{2m+3}}$.
+\end{proposition}
+\begin{proof}
+We argue by induction on $m$.
+
+\emph{Base $m=1$.}
+For $1\le c\le p-1$,
+\[
+  t_c(p)=\frac{p^3}{c^3}\prod_{i=1}^{c-1}\Bigl(1-\frac pi\Bigr)^2\Bigl(1+\frac pi\Bigr)
+  =\frac{p^3}{c^3}\Bigl(1-pH_{c-1}+O(p^2)\Bigr),
+\]
+with $H_{c-1}=\sum_{i<c}1/i$.
+Since $c(3p-c)/c^3=3p/c^2-1/c$, and $\sum_c H_{c-1}/c=\bigl((\Hs1)^2-\Hs2\bigr)/2$,
+\[
+  \frac{S_w(p)}{p^3}\equiv 3p\Hs2-\Hs1+\frac p2\bigl((\Hs1)^2-\Hs2\bigr)\equiv0\pmod{p^2}
+\]
+by (T3).
+
+\emph{Step $m\to m+1$.}
+Let $N=p^m$ and split $k$ as in~\eqref{eq:split}.
+Since $t_{pK}(pN)\,pK(3pN-pK)=p^2\rho\,t_K(N)K(3N-K)$,
+\[
+  S_w(pN)=U^w+p^2S_w(N)+p^2\sum_{K=1}^{N-1}t_K(N)(\rho-1)K(3N-K),\qquad
+  U^w:=\sum_{\substack{k<pN\\ p\nmid k}}t_k(pN)\,k(3pN-k).
+\]
+We need each piece to be $\equiv0\pmod{p^{2m+5}}$.
+\begin{itemize}
+  \item The middle term has valuation at least $2+2m+3$ by the induction hypothesis.
+  \item By Lemma~\ref{lem:A}(1), the last sum has valuation at least $2+3(m-s)+(m+3+2s)+2s\ge2m+5$.
+  \item By Lemma~\ref{lem:F2}, $U^w=-p^3N^3\sum_Kw_K(N)\sum_cR_c(pK,pN)(pK+c)(3pN-pK-c)$, and $v(p^3N^3)=3m+3\ge2m+5$ when $m\ge2$.
+  When $m=1$ the inner sum modulo $p$ is, by (T1) and $R_c(0,0)=-c^{-3}$ (see below), $\sum_c(-c^{-3})(-c^2)=\Hs1\equiv0$, so the valuation is at least $7$.
+\end{itemize}
+This completes the induction.
+\end{proof}
+
+\section{The terms prime to \texorpdfstring{$p$}{p}}
+
+\begin{proposition}\label{prop:A}
+For every prime $p\ge5$ and $m\ge1$, $U\equiv0\pmod{p^{3m+6}}$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:F2}, $U=-p^{3m+3}\sum_{K<N}w_K(N)F(pK,pN)$ with $F:=\sum_{c=1}^{p-1}R_c$.
+It suffices to show $\sum_Kw_K(N)F(pK,pN)\equiv0\pmod{p^3}$.
+
+Every $\Gp$-argument in $R_c(x,y)$ has the form $a+z$ with $z$ a linear form in $x,y$.
+Applying (T2) to each factor, for $x,y\in p\Zp$,
+\[
+  F(x,y)\equiv\sum_{i+j\le2}f_{ij}x^iy^j\pmod{p^3},\qquad f_{ij}\in\Zp .
+\]
+By (T1), $\Gp(0)=1$, $\Gp(1)=-1$, $\Gp(c+1)=-c\,\Gp(c)$ and $\Gp(c)\Gp(1-c)=(-1)^c$, whence $R_c(0,0)=-c^{-3}$.
+By (T2), $\partial_x\log R_c(0,0)=G_1(c)-3G_1(c+1)+2G_1(1-c)=-3/c$.
+Therefore
+\[
+  f_{00}=-\Hs3,\qquad f_{10}=3\Hs4 .
+\]
+With $x=pK$ and $y=pN=p^{m+1}$, the terms in $y^2$ and $xy$ vanish modulo $p^3$, so
+\[
+  \sum_Kw_KF\equiv f_{00}M_0+p\,f_{10}M_1+p^2f_{20}M_2+pN\,f_{01}M_0\pmod{p^3}.
+\]
+
+\emph{Case $p\ge7$.}
+By (T3), $v(f_{00})\ge2$ and $v(f_{10})\ge1$; by (T4), $M_0,M_1,M_2\equiv0\pmod p$.
+Every term is $\equiv0\pmod{p^3}$.
+
+\emph{Case $p=5$.}
+Here $\Hs3\equiv20\pmod{25}$, so $v(f_{00})\ge1$, and $f_{10}\in\mathbb{Z}_5$.
+It suffices to show $M_0(5^m)\equiv M_1(5^m)\equiv0\pmod{25}$.
+For $m=1$, $M_0(5)=1875=3\cdot5^4$ and $M_1(5)=4800=192\cdot5^2$.
+For $m\ge2$ write $N=pN'$ and $K=pK'+c'$.
+Lemma~\ref{lem:F3} and the first-order case of (T2) give, modulo $p^2$,
+\begin{align*}
+  M_0(pN')&\equiv-\bigl[A_0M_0(N')+pA_1M_1(N')+pN'A_2M_0(N')\bigr],& A_0&=\textstyle\sum_{c'}R'_{c'}(0,0)=-p,\\
+  M_1(pN')&\equiv-\bigl[B_0M_0(N')+pB_1M_1(N')+pN'B_2M_0(N')\bigr],& B_0&=\textstyle\sum_{c'}c'R'_{c'}(0,0)=-\tfrac{p(p-1)}2,
+\end{align*}
+with $A_i,B_i\in\Zp$.
+Since $M_0(N')\equiv M_1(N')\equiv0\pmod p$ by (T4), both right-hand sides are $\equiv0\pmod{p^2}$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Let $r=m+1\ge2$.
+If $p\ge7$, or $p=5$ and $r\ge3$, the reduction of Section~5 together with Propositions~\ref{prop:A} and~\ref{prop:B} gives $v(D)\ge3m+6=3r+3$.
+If $(p,r)=(5,2)$, a direct computation gives $v_5(a(25)-a(5))=10\ge9$; this instance is also certified in Lean (Section~\ref{sec:lean}).
+\qed
+
+\section{Computational evidence and sharpness}\label{sec:data}
+
+We computed $D_{p,r}:=a(p^r)-a(p^{r-1})$ modulo high powers of $p$ by evaluating each $t_k$ through tables of $p$-adic unit parts of factorials, which needs a single modular inversion per run.
+As an independent check, we also computed $a(n)$ as an exact integer from the identity $a(n)=\bigl(3b(n)+b(n-1)\bigr)/5-\binom{2n-1}{n}$, where $b$ is A005258 computed from its Ap\'ery recurrence; this identity was itself checked against the defining sum for $n\le150$.
+Both methods agree on every case in Table~\ref{tab:val}.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$r$ & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+$3r+3$ & 9 & 12 & 15 & 18 & 21 & 24 & 27\\
+$p=5$ & \textbf{10} & 12 & 15 & 18 & 21 & 24 & 27\\
+$p=7$ & 9 & 12 & 15 & 18 & 21 & & \\
+$p=11$ & 9 & 12 & 15 & & & & \\
+$p=13$ & 9 & 12 & 15 & & & & \\
+\bottomrule
+\end{tabular}
+\caption{$v_p\bigl(a(p^r)-a(p^{r-1})\bigr)$. The bound of Theorem~\ref{thm:main} is attained except at $(5,2)$.}
+\label{tab:val}
+\end{table}
+
+More extensively, $v_p(D_{p,r})=3r+3$ exactly for $r=2$ and all $193$ primes $7\le p<1200$, for $r=3$ and all primes $5\le p<140$, and for $r=4$ and all primes $5\le p<45$.
+The leading $p$-adic digit agrees, for all $193$ primes tested at $r=2$, with
+\[
+  \frac{D_{p,2}}{p^{9}}\equiv3\lambda_3\cdot\frac{S_w(p)}{p^5}\pmod p,\qquad
+  \lambda_3\equiv\frac{\binom{2p}{p}/2-1}{6p^3}\equiv-\frac{B_{p-3}}9\pmod p ,
+\]
+which is what Lemma~\ref{lem:A} and the reduction predict at leading order.
+This suggests that $v_p(D_{p,r})>3r+3$ can only occur when $p\mid B_{p-3}$ (the Wolstenholme primes $16843$ and $2124679$) or $p\mid S_w(p)/p^5$; we have not tested those primes.
+Finally, the base-$p$ digits of $D_{p,r}/p^{3r}$ stabilize as $r$ grows, suggesting $D_{p,r}=p^{3r}L_p+O(p^{3r+v(L_p)+1})$ for a $p$-adic number $L_p$ with $v(L_p)=3$.
+
+\section{Remarks on A361713}\label{sec:A361713}
+
+For A361713~\cite{A361713}, $a(n)=\sum_{k<n}\binom{n}{k}^2\binom{n+k-1}{k}^2$, Bala conjectured $a(p^r)\equiv a(p^{r-1})\pmod{p^{4r+1}}$ for $p\ge7$ and $r\ge2$.
+This was disproved at $(p,r)=(7,6)$ in~\cite{Adamczewski}.
+The same digit stabilization as in Section~\ref{sec:data} occurs, with growth rate $3$ per step in $r$, not $4$, so the conjectured bound can hold only while $4r+1\le3r+v(L_p)$.
+Using the identity $a(n)=\bigl(u(n)+u(n-1)\bigr)/3-\binom{2n}{n}^2/4$ with $u$ the Ap\'ery numbers A005259 (checked for $n\le150$) and, independently, the $p$-adic method of Section~\ref{sec:data}, we find:
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$r$ & 2 & 3 & 4 & 5 & 6\\
+\midrule
+$4r+1$ & 9 & 13 & 17 & 21 & 25\\
+$p=7$ & 10 & 15 & 18 & 21 & \textbf{24}\\
+$p=11$ & 10 & 14 & 17 & \textbf{20} & \\
+$p=13$ & 10 & 14 & 17 & & \\
+\bottomrule
+\end{tabular}
+\caption{$v_p\bigl(a(p^r)-a(p^{r-1})\bigr)$ for A361713. Bold entries violate the conjectured bound.}
+\end{table}
+
+In particular $(p,r)=(11,5)$ is a second counterexample, with $v_{11}=20<21$.
+By contrast, Theorem~\ref{thm:main} asks for growth rate exactly $3$ with offset $3$.
+The offset comes from the level-one Wolstenholme cancellation $S_w(p)\equiv0\pmod{p^5}$, which the cubic form $3NK(3N-K)$ carries to every level.
+
+\section{Formal certificates}\label{sec:lean}
+
+The general argument above is not formalized, because Mathlib does not yet contain Morita's $p$-adic Gamma function.
+Seven instances of Theorem~\ref{thm:main}, namely $(p,r)=(5,2)$, $(7,2)$, $(11,2)$, $(13,2)$, $(5,3)$, $(7,3)$ and $(5,4)$, and the first twelve terms of the sequence are certified in Lean~4~\cite{Lean4} (v4.36.0) with Mathlib~\cite{Mathlib} (commit \texttt{fc4f59e}).
+The definition used is literally
+\begin{verbatim}
+def a (n : Nat) : Nat :=
+  Finset.sum (Finset.range n) fun k => (n.choose k)^2 * (n + k - 1).choose k
+\end{verbatim}
+A faster evaluation through \texttt{Nat.descFactorial} is proved equal to it, and each statement \texttt{a (p\^{}r) \% p\^{}(3r+3) = a (p\^{}(r-1)) \% p\^{}(3r+3)} is closed by \texttt{decide +kernel}.
+The only axioms used are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\section*{Data availability}
+All scripts (Python~3, standard library only), outputs, the Lean file and a SHA-256 manifest of every file, timestamped with OpenTimestamps, are available at
+\url{https://github.com/Caliko06/bala-supercongruence-a361715}.
+The script \texttt{verificar.sh} reproduces every computational claim in a few minutes.
+
+\section*{Use of AI tools}
+This work was carried out with substantial assistance from an AI system (Claude, Anthropic).
+The proof, the computations, the Lean certificates and the text were produced in an AI-assisted workflow.
+A separate AI session refereed every step against its own exact computations.
+It found no mathematical error and prompted corrections to the statements of (T1), (T2) and of Section~\ref{sec:data}.
+The finite instances of Section~\ref{sec:lean} are machine-checked; the general argument is not.
+The author takes responsibility for the content.
+
+\begin{thebibliography}{99}
+
+\bibitem{Adamczewski}
+T.~Adamczewski, \emph{OEIS Open: How many conjectures can language models turn into theorems?}, preprint, 2026, \href{https://arxiv.org/abs/2608.11941}{arXiv:2608.11941}.
+
+\bibitem{BalaNote}
+P.~Bala, \emph{A congruence for A361715}, note linked from~\cite{A361715}, August 13, 2026, \url{https://oeis.org/A361715/a361715.pdf}.
+
+\bibitem{Cohen}
+H.~Cohen, \emph{Number Theory, Volume II: Analytic and Modern Tools}, Graduate Texts in Mathematics 240, Springer, New York, 2007.
+
+\bibitem{Coster}
+M.~J.~Coster, \emph{Supercongruences}, Ph.D. thesis, Universiteit Leiden, 1988.
+
+\bibitem{Granville}
+A.~Granville, \emph{Arithmetic properties of binomial coefficients I: Binomial coefficients modulo prime powers}, in: Organic Mathematics (Burnaby, BC, 1995), CMS Conf. Proc.~20, Amer. Math. Soc., Providence, RI, 1997, 253--276.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci.~12699, Springer, 2021, 625--635.
+
+\bibitem{LongRamakrishna}
+L.~Long and R.~Ramakrishna, \emph{Some supercongruences occurring in truncated hypergeometric series}, Adv. Math. \textbf{290} (2016), 773--808. \href{https://arxiv.org/abs/1403.5232}{arXiv:1403.5232}.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, 367--381.
+
+\bibitem{Mestrovic}
+R.~Me\v{s}trovi\'c, \emph{Wolstenholme's theorem: its generalizations and extensions in the last hundred and fifty years (1862--2011)}, preprint, 2011, \href{https://arxiv.org/abs/1111.3057}{arXiv:1111.3057}.
+
+\bibitem{Morita}
+Y.~Morita, \emph{A $p$-adic analogue of the $\Gamma$-function}, J. Fac. Sci. Univ. Tokyo Sect. IA Math. \textbf{22} (1975), no.~2, 255--266.
+
+\bibitem{A361713}
+OEIS Foundation Inc., \emph{Sequence A361713}, The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A361713}.
+
+\bibitem{A361715}
+OEIS Foundation Inc., \emph{Sequence A361715}, The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A361715} (accessed November 28, 2026).
+
+\bibitem{OsburnSahu}
+R.~Osburn and B.~Sahu, \emph{Supercongruences for Ap\'ery-like numbers}, preprint, \href{https://arxiv.org/abs/0906.3413}{arXiv:0906.3413}.
+
+\bibitem{Washington}
+L.~C.~Washington, \emph{Introduction to Cyclotomic Fields}, 2nd ed., Graduate Texts in Mathematics 83, Springer, New York, 1997.
+
+\end{thebibliography}
+\end{document}
