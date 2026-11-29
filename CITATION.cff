@@ -2,12 +2,10 @@ cff-version: 1.2.0
 title: "Proof of Peter Bala's supercongruence conjecture for OEIS A361715"
 message: "If you use this proof or code, please cite this repository."
 type: software
-version: "1.1"
+version: "1.2"
 authors:
   - given-names: Angel
     family-names: Miranda
-  - given-names: Don
-    family-names: Zama
 repository-code: "https://github.com/Caliko06/bala-supercongruence-a361715"
 date-released: 2026-11-28
 keywords: [arXiv preprint, supercongruence, Apéry numbers, OEIS A361715, p-adic Gamma function, Lean 4, Mathlib, number theory]

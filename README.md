@@ -2,7 +2,7 @@
 
 This repository contains a proof of **Conjecture 2 of [OEIS A361715](https://oeis.org/A361715)**, a supercongruence stated by Peter Bala on March 23, 2023. The proof uses Morita's **p-adic Gamma function**. Instances are certified in **Lean 4 / Mathlib**, and exact computations show that the bound is attained.
 
-**Authors:** Angel Miranda and Don Zama.
+**Author:** Angel Miranda.
 
 **Paper:** [`paper/a361715.pdf`](paper/a361715.pdf), 9 pages, with arXiv-ready LaTeX source in [`paper/`](paper/). The files are frozen by a SHA-256 manifest timestamped in Bitcoin; see [COMMITMENT.md](COMMITMENT.md).
 
@@ -69,7 +69,7 @@ shasum -a 256 -c HASHES.sha256      # every file matches the commitment
 
 ```bibtex
 @misc{caliko06_a361715,
-  author = {Angel Miranda and Don Zama},
+  author = {Angel Miranda},
   title  = {A proof of {B}ala's supercongruence for the {A}p\'ery-like sequence {OEIS} {A361715}},
   year   = {2026},
   howpublished = {\url{https://github.com/Caliko06/bala-supercongruence-a361715}},
